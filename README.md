@@ -59,13 +59,7 @@ cd $FOAM_RUN/vrfbUnitCell
 ./Allrun
 ```
 
-`Allrun` runs `blockMesh`, `checkMesh`, `setFields` and `vrfbFoam`. To run in parallel (8 cores, scotch), run the solver step yourself instead:
-
-```bash
-decomposePar
-mpirun -np 8 vrfbFoam -parallel > log.vrfbFoam 2>&1
-reconstructPar
-```
+`Allrun` runs `blockMesh`, `checkMesh`, `setFields` and `vrfbFoam`. The case run in parallel (8 cores, scotch)
 
 **Changing the operating point**
 
@@ -97,18 +91,6 @@ Set in the `SIMPLE` sub-dictionary of `system/fvSolution`:
 | `nPotCorr`           | 3       | Sub-iterations of the Butler–Volmer and potential equations |
 | `convergence{}`      |         | `checkInterval`, `minIter`, `maxIter`, `resTol`, `currentTol`, `balanceTol`, `iAbsTol` |
 
-## Status
-
-Half-time stage (November 2026): the solver compiles and the base case is
-set up. Planned next:
-
-- Base-case runs and verification of the kinetics and source terms
-- Mesh-independence study
-- Comparison with He et al. (2023) at 273.15, 298.15 and 323.15 K
-- Parametric studies (flow rate, inlet SOC, porosity) over temperature
-- Proton flux across the membrane
-- Post-processing scripts
-
 ## Reference
 
 Q. He, Z. Li, D. Zhao, J. Yu, P. Tan, M. Guo, T. Liao, T. Zhao, M. Ni, "A 3D modelling study on all vanadium redox flow battery at various operating temperatures", *Energy* 282 (2023) 128934.
@@ -121,7 +103,6 @@ R. T. Yakkala, S. Jayanti, "Development of vrfbFoam: an OpenFOAM Solver for Vana
 ## Licence
 GPL-3.0 (derived from OpenFOAM's simpleFoam).
 
-This offering is not approved or endorsed by OpenCFD Limited, producer and
-distributor of the OpenFOAM software via www.openfoam.com, and owner of the
+This offering is not approved or endorsed by OpenCFD Limited, producer and distributor of the OpenFOAM software via www.openfoam.com, and owner of the
 OPENFOAM® and OpenCFD® trade marks.
 
