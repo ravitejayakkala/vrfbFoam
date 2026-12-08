@@ -1,0 +1,82 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source Toolbox               |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      setFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "$FOAM_CASE/constant/operatingConditions"
+#include "$FOAM_CASE/constant/electrodeParameters"
+
+defaultFieldValues
+(
+    volScalarFieldValue eps     1.0
+    volScalarFieldValue phi_l   $phiLinit
+    volScalarFieldValue phi_s   0.0
+    volScalarFieldValue c_V2    0.0
+    volScalarFieldValue c_V3    0.0
+    volScalarFieldValue c_V4    0.0
+    volScalarFieldValue c_V5    0.0
+    volScalarFieldValue c_H     0.0
+    volScalarFieldValue c_SO4   0.0
+);
+
+regions
+(
+    // electrode porosity
+    zoneToCell
+    {
+        zones       (negElectrode);
+        fieldValues
+        (
+            volScalarFieldValue eps     $epsNeg
+        );
+    }
+
+    zoneToCell
+    {
+        zones       (posElectrode);
+        fieldValues
+        (
+            volScalarFieldValue eps     $epsPos
+        );
+    }
+
+    // negative half-cell filled with the inlet electrolyte
+    zoneToCell
+    {
+        zones       (negChannel negElectrode);
+        fieldValues
+        (
+            volScalarFieldValue c_V2    $cV2in
+            volScalarFieldValue c_V3    $cV3in
+            volScalarFieldValue c_H     $cHnegIn
+            volScalarFieldValue c_SO4   $cSO4in
+        );
+    }
+
+    // positive half-cell filled with the inlet electrolyte, solid phase at OCV
+    zoneToCell
+    {
+        zones       (posChannel posElectrode);
+        fieldValues
+        (
+            volScalarFieldValue c_V4    $cV4in
+            volScalarFieldValue c_V5    $cV5in
+            volScalarFieldValue c_H     $cHposIn
+            volScalarFieldValue c_SO4   $cSO4in
+            volScalarFieldValue phi_s   $OCV
+        );
+    }
+);
+
+// ************************************************************************* //

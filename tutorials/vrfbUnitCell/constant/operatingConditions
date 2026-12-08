@@ -1,0 +1,27 @@
+// Operating conditions
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+T               293.15;         // operating temperature [K]
+SOCin           0.5;            // inlet state of charge [-]
+cVtot           1500;           // total vanadium concentration [mol/m3]
+QinHalf         5e-08;          // Qin/(2*channel_n) = 30 ml/min/(2*5) [m3/s],
+
+// inlet compositions, [mol/m3]
+cV2in           #eval{ $SOCin*$cVtot };
+cV3in           #eval{ (1 - $SOCin)*$cVtot };
+cV4in           #eval{ (1 - $SOCin)*$cVtot };
+cV5in           #eval{ $SOCin*$cVtot };
+cHnegIn         #eval{ 4000 + ($SOCin - 0.5)*$cVtot };
+cHposIn         #eval{ 4000 + ($SOCin + 0.5)*$cVtot };
+cSO4in          3875;
+
+// equilibrium potentials of the inlet electrolyte,
+
+RTbyF           #eval{ 8.314*$T/96485 };
+EeqNeg          #eval{ -0.255 + 21.7/96485*($T - 298.15) + ($RTbyF)*log(($cV3in)/($cV2in)) };
+EeqPos          #eval{ 1.004 + 100/96485*($T - 298.15) + ($RTbyF)*log(($cV5in)*pow(($cHposIn)/1000, 2)/($cV4in)) };
+OCV             #eval{ ($EeqPos) - ($EeqNeg) };
+phiLinit        #eval{ -1*($EeqNeg) };
+
+// ************************************************************************* //

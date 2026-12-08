@@ -1,0 +1,12 @@
+// electrodeParameters
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Porosity and fibre data
+
+epsNeg          0.9;            // negative electrode porosity [-]
+epsPos          0.9;            // positive electrode porosity [-]
+df              10e-06;         // fibre diameter [m]
+kCK             4.28;           // Carman-Kozeny constant [-]
+
+// ************************************************************************* //

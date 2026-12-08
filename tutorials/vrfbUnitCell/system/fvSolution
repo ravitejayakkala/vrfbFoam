@@ -1,0 +1,98 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    p
+    {
+        solver          GAMG;
+        tolerance       1e-06;
+        relTol          0.05;
+        smoother        GaussSeidel;
+    }
+
+    U
+    {
+        solver          smoothSolver;
+        smoother        symGaussSeidel;
+        tolerance       1e-06;
+        relTol          0.1;
+    }
+
+    "(phi_l|phi_s)"
+    {
+        solver          PCG;
+        preconditioner
+        {
+            preconditioner GAMG;
+            smoother       DICGaussSeidel;
+            tolerance      1e-05;
+            relTol         0.0;
+        }
+        tolerance       1e-08;
+        relTol          0.01;
+    }
+
+    "(c_V2|c_V3|c_V4|c_V5|c_H|c_SO4)"
+    {
+        solver          PBiCGStab;
+        preconditioner  DILU;
+        tolerance       1e-08;
+        relTol          0.01;
+    }
+}
+
+SIMPLE
+{
+    nNonOrthogonalCorrectors 0;
+
+    nFlowIter           500;
+    flowUpdateInterval  50;
+    nChemIter           1;
+    nPotCorr            3;
+
+    pRefCell            0;
+    pRefValue           0;
+
+    convergence
+    {
+        checkInterval   10;
+        minIter         50;
+        maxIter         5000;
+        resTol          1e-06;
+        currentTol      1e-05;
+        balanceTol      1e-03;
+        iAbsTol         1e-03;
+    }
+}
+
+relaxationFactors
+{
+    fields
+    {
+        p               0.3;
+    }
+
+    equations
+    {
+        U               0.7;
+        "(phi_l|phi_s)" 0.9;
+        "(c_V2|c_V3|c_V4|c_V5|c_H|c_SO4)"   0.8;
+    }
+}
+
+
+// ************************************************************************* //
