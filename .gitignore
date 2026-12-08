@@ -1,0 +1,17 @@
+# build products
+Make/linux*
+Make/darwin*
+lnInclude/
+*.o
+*.dep
+
+# case output
+tutorials/**/[1-9]*/
+tutorials/**/0/
+tutorials/**/processor*/
+tutorials/**/postProcessing/
+tutorials/**/constant/polyMesh/
+tutorials/**/dynamicCode/
+tutorials/**/log.*
+tutorials/**/polarization.dat
+*.foam
