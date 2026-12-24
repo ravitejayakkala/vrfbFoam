@@ -7,7 +7,7 @@ Developed by Ravi Teja Yakkala and Dr. Sreenivas Jayanti, Department of Chemical
 ![OpenFOAM v2412](https://img.shields.io/badge/OpenFOAM-v2412-blue) ![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue)
 
 
-`vrfbFoam` is a three-dimensional, steady-state, isothermal solver for an all-vanadium redox flow battery in discharge. It couples the flow in the channels and porous electrodes with species transport, charge conservation and electrochemical kinetics, over a wide range of operating temperatures. It is derived from `simpleFoam`, written for OpenFOAM v2412, and based on the model of He et al. [1].
+`vrfbFoam` is a three-dimensional, steady-state, isothermal solver for an all-vanadium redox flow battery in discharge. It couples the flow in the channels and porous electrodes with species transport, charge conservation and electrochemical kinetics, over a wide range of operating temperatures. It is derived from `simpleFoam`, written for OpenFOAM v2412, based on the electrochemical model as described in `docs/theory`.
 
 <img src="figures/validation_potentiostatic.png" width="520" alt="Polarisation curve from vrfbFoam compared with He et al.">
 
