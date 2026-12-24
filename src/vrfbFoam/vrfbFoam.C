@@ -27,7 +27,12 @@ Application
     vrfbFoam
 
 Description
-    Steady-state solver for Vanadium Redox Flow Battery in discharge operation
+    Steady-state, isothermal solver for the flow, species transport, charge
+    transport and electrochemistry of an all-vanadium redox flow battery (VRFB)
+    in discharge operation. Potentiostatic or galvanostatic, depending on the
+    boundary condition of phi_s.
+
+    Derived from simpleFoam (OpenFOAM v2412) and modified in 2026.
 
     \heading Solver details
     The solver uses the SIMPLE algorithm to solve the continuity equation:
@@ -55,7 +60,10 @@ Description
     \plaintable
         U       | Velocity [m/s]
         p       | Kinematic pressure, p/rho [m2/s2]
-        \<turbulence fields\> | As required by user selection
+        eps     | Porosity [-]
+        phi_l   | Ionic potential [V]
+        phi_s   | Electronic potential [V]
+        c_V2, c_V3, c_V4, c_V5, c_H, c_SO4 | Concentrations [mol/m3]
     \endplaintable
 
 \*---------------------------------------------------------------------------*/
@@ -92,6 +100,15 @@ int main(int argc, char *argv[])
 
     scalarList voltages(polDict.get<scalarList>("voltages"));
 
+    // a voltage can only be imposed on a fixedValue patch (potentiostatic mode)
+    if (voltages.size() && !phi_s.boundaryField()[polPatchi].fixesValue())
+    {
+        FatalErrorInFunction
+            << "voltages is not empty, but phi_s on patch " << polPatchName
+            << " is not fixedValue. Use voltages (); in galvanostatic mode"
+            << exit(FatalError);
+    }
+
     label vIndex = -1;          // -1: the V_work set in 0.orig/phi_s
     label levelStart = -1;      // iteration at which the current level started
     scalar i_check = 0;         // current density at the last check [mA/cm2]
@@ -101,8 +118,8 @@ int main(int argc, char *argv[])
     {
         polFile.reset(new OFstream(runTime.globalPath()/"polarization.dat"));
 	polFile()
-	    << "V_work[V] I[A] i[mA/cm2] imbalance[mA/cm2] iterations"
-	    << "converged timeDir" << nl;
+	    << "V_work[V] I[A] i[mA/cm2] imbalance[mA/cm2] iterations "
+	    << "converged timeDir" << endl;
     }
 
     Info<< "\nStarting iteration loop\n" << endl;
@@ -161,7 +178,10 @@ int main(int argc, char *argv[])
             scalar I_neg = gSum(i_neg.primitiveField()*mesh.V());
             scalar i_cd  = 0.1*I_pos/A_active.value();              // [mA/cm2]
             scalar i_imb = 0.1*mag(I_pos + I_neg)/A_active.value(); // [mA/cm2]
-            scalar Vwork = gMax(phi_s.boundaryField()[polPatchi]);
+            // area average: phi_s is not uniform on the rib in galvanostatic mode
+            const scalarField& magSfPol = mesh.magSf().boundaryField()[polPatchi];
+            scalar Vwork =
+                gSum(phi_s.boundaryField()[polPatchi]*magSfPol)/gSum(magSfPol);
 
             Info<< "V_work = " << Vwork << " V,  I = " << I_pos << " A,  i = " << i_cd
                 << " mA/cm2,  imbalance = " << i_imb << " mA/cm2,  chemRes = " << chemRes
@@ -195,7 +215,7 @@ int main(int argc, char *argv[])
                         polFile()
                             << Vwork << "  " << I_pos << "  " << i_cd << "  " << i_imb
                             << "  " << nLevel << "  " << converged
-                            << "  " << runTime.timeName() << nl;
+                            << "  " << runTime.timeName() << endl;
                     }
                     runTime.writeNow();
 

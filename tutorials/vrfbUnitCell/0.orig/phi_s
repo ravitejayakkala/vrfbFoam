@@ -15,6 +15,10 @@ FoamFile
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #include "$FOAM_CASE/constant/operatingConditions"
+#include "$FOAM_CASE/constant/electrodeParameters"
+
+// galvanostatic mode: grad(phi_s) at the rib, iApp in mA/cm2 -> 10 A/m2
+gradRib         #eval{ -10*$iApp*$ribFactor/(pow(1 - $epsPos, 1.5)*$sigma_s) };
 
 dimensions      [1 2 -3 0 0 -1 0];
 internalField   uniform 0.0;
@@ -55,8 +59,14 @@ boundaryField
 
     posRib
     {
-        type            fixedValue;
+#ifeq $mode galvanostatic
+        type            fixedGradient;
+        gradient        uniform $gradRib;
         value           uniform $OCV;
+#else
+        type            fixedValue;
+        value           uniform $Vcell;
+#endif
     }
 
     sides

@@ -19,7 +19,6 @@ FoamFile
 
 A_active        3.2e-05;        // active area of the unit domain, 2 mm x 16 mm [m2]
 
-sigma_s         5000;           // electrode solid conductivity [S/m]
 sigma_m         12;             // membrane conductivity [S/m]
 D_H             9.3e-09;        // H+ diffusivity [m2/s]
 D_SO4           1.1e-09;        // SO4-- diffusivity [m2/s]
@@ -48,9 +47,14 @@ massTransfer
 
 polarization
 {
-    patch           posRib;     // phi_s fixedValue patch that carries V_work
-    // first point is the OCV set in 0/phi_s; then these, in order [V]
+    patch           posRib;     // patch that carries the cell voltage or current
+
+#ifeq $mode galvanostatic
+    voltages        ();         // one level only, at iApp
+#else
+    // first level is Vcell (operatingConditions); then these, in order [V]
     voltages        (1.30 1.25 1.20 1.15 1.10 1.05 1.00 0.95 0.90 0.85 0.80
                      0.70 0.60 0.50 0.40 0.30 0.20 0.15);
+#endif
 }
 // ************************************************************************* //

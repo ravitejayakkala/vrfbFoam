@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use vrfbFoam, please cite it as below."
+type: software
+title: "vrfbFoam: an OpenFOAM solver for vanadium redox flow batteries"
+authors:
+  - family-names: Yakkala
+    given-names: Ravi Teja
+    affiliation: "Department of Chemical Engineering, Indian Institute of Technology Madras"
+  - family-names: Jayanti
+    given-names: Sreenivas
+    affiliation: "Department of Chemical Engineering, Indian Institute of Technology Madras"
+repository-code: "https://github.com/ravitejayakkala/vrfbFoam"
+license: GPL-3.0-or-later
+keywords:
+  - OpenFOAM
+  - CFD
+  - vanadium redox flow battery
+  - electrochemistry
+  - porous electrode
+references:
+  - type: article
+    title: "A 3D modelling study on all vanadium redox flow battery at various operating temperatures"
+    authors:
+      - family-names: He
+        given-names: Q.
+      - family-names: Li
+        given-names: Z.
+      - family-names: Zhao
+        given-names: D.
+      - family-names: Yu
+        given-names: J.
+      - family-names: Tan
+        given-names: P.
+      - family-names: Guo
+        given-names: M.
+      - family-names: Liao
+        given-names: T.
+      - family-names: Zhao
+        given-names: T.
+      - family-names: Ni
+        given-names: M.
+    journal: Energy
+    volume: 282
+    start: 128934
+    year: 2023
+    doi: 10.1016/j.energy.2023.128934

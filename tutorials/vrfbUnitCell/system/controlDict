@@ -79,6 +79,29 @@ functions
         $inletPressureNeg;
         name            posInlet;
     }
+
+    cellVoltage
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      patch;
+        name            posRib;
+        operation       areaAverage;
+        fields          (phi_s);
+        writeFields     false;
+    }
+
+    cellVoltageMin
+    {
+        $cellVoltage;
+        operation       min;
+    }
+
+    cellVoltageMax
+    {
+        $cellVoltage;
+        operation       max;
+    }
 }
 
 // ************************************************************************* //

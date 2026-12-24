@@ -2,6 +2,15 @@
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+// ----- operating mode
+//   potentiostatic : set Vcell -> the solver returns the current density
+//   galvanostatic  : set iApp  -> the solver returns the cell voltage
+mode            potentiostatic;
+iApp            60;             // galvanostatic: current density on the active area [mA/cm2]
+                                // potentiostatic: Vcell is set below, after the OCV
+
+ribFactor       2;              // A_active/A_rib = 2 mm/1 mm: current enters only through the rib
+
 T               293.15;         // operating temperature [K]
 SOCin           0.5;            // inlet state of charge [-]
 cVtot           1500;           // total vanadium concentration [mol/m3]
@@ -23,5 +32,11 @@ EeqNeg          #eval{ -0.255 + 21.7/96485*($T - 298.15) + ($RTbyF)*log(($cV3in)
 EeqPos          #eval{ 1.004 + 100/96485*($T - 298.15) + ($RTbyF)*log(($cV5in)*pow(($cHposIn)/1000, 2)/($cV4in)) };
 OCV             #eval{ ($EeqPos) - ($EeqNeg) };
 phiLinit        #eval{ -1*($EeqNeg) };
+
+// ----- potentiostatic mode: first cell voltage [V]
+//   $OCV starts the polarisation sweep at zero current. For one operating
+//   point, give a number here (e.g. 0.80) and empty the voltages list in
+//   vrfbProperties.
+Vcell           $OCV;
 
 // ************************************************************************* //

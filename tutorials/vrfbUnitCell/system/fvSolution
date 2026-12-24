@@ -71,7 +71,7 @@ SIMPLE
     {
         checkInterval   10;
         minIter         50;
-        maxIter         5000;
+        maxIter         50000;
         resTol          1e-06;
         currentTol      1e-05;
         balanceTol      1e-03;
