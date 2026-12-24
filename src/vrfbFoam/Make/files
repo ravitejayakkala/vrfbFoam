@@ -1,3 +1,0 @@
-vrfbFoam.C
-
-EXE = $(FOAM_USER_APPBIN)/vrfbFoam
