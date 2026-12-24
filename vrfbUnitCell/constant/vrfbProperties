@@ -1,0 +1,58 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      vrfbProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "operatingConditions"
+#include "electrodeParameters"
+
+A_active        3.2e-05;        // active area of the unit domain, 2 mm x 16 mm [m2]
+
+sigma_m         12;             // membrane conductivity [S/m]
+D_H             9.3e-09;        // H+ diffusivity [m2/s]
+D_SO4           1.1e-09;        // SO4-- diffusivity [m2/s]
+
+tinyConc        1e-03;          // floor inside log()/sqrt() only [mol/m3]
+
+kinetics
+{
+    E0_neg_ref      -0.255;     // [V] at T_ref
+    E0_pos_ref      1.004;      // [V] at T_ref
+    dS_neg          21.7;       // [J/mol/K]
+    dS_pos          100;        // [J/mol/K]
+    k0_neg_ref      1.7e-07;    // [m/s]
+    k0_pos_ref      6.8e-07;    // [m/s]
+    alphaA          0.5;
+    alphaC          0.5;
+    C_ref           1000;       // H+ reference concentration in Nernst [mol/m3]
+}
+
+massTransfer
+{
+    coeff           8.85e-04;   // km = coeff*|U|^exponent,
+    exponent        0.9;
+    kmMin           1e-12;      // [m/s]
+}
+
+polarization
+{
+    patch           posRib;     // phi_s fixedValue patch that carries V_work
+
+#ifeq $mode galvanostatic
+    voltages        ();
+#else
+    voltages        ();
+#endif
+}
+// ************************************************************************* //

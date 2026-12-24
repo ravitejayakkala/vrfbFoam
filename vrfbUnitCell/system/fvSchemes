@@ -1,0 +1,67 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSchemes;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+ddtSchemes
+{
+    default         steadyState;
+}
+
+gradSchemes
+{
+    default         Gauss linear;
+}
+
+divSchemes
+{
+    default         none;
+
+    div(phi,U)      bounded Gauss linearUpwind grad(U);
+
+    div(phi,c_V2)   bounded Gauss upwind;
+    div(phi,c_V3)   bounded Gauss upwind;
+    div(phi,c_V4)   bounded Gauss upwind;
+    div(phi,c_V5)   bounded Gauss upwind;
+    div(phi,c_H)    bounded Gauss upwind;
+    div(phi,c_SO4)  bounded Gauss upwind;
+
+    div(phiMig,c_V2)    Gauss upwind;
+    div(phiMig,c_V3)    Gauss upwind;
+    div(phiMig,c_V4)    Gauss upwind;
+    div(phiMig,c_V5)    Gauss upwind;
+    div(phiMig,c_H)     Gauss upwind;
+    div(phiMig,c_SO4)   Gauss upwind;
+
+    div((nuEff*dev2(T(grad(U)))))   Gauss linear;
+}
+
+laplacianSchemes
+{
+    default                         Gauss linear corrected;
+    laplacian(sigma_l_eff,phi_l)    Gauss harmonic corrected;
+    laplacian(sigma_s_eff,phi_s)    Gauss harmonic corrected;
+}
+
+interpolationSchemes
+{
+    default         linear;
+}
+
+snGradSchemes
+{
+    default         corrected;
+}
+
+// ************************************************************************* //

@@ -1,0 +1,78 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \    /   O peration     | Version:  v2412                                 |
+|   \  /    A nd           | Website:  www.openfoam.com                      |
+|    \/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      phi_s;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "$FOAM_CASE/constant/operatingConditions"
+#include "$FOAM_CASE/constant/electrodeParameters"
+
+gradRib         #eval{ -10*$iApp*$ribFactor/(pow(1 - $epsPos, 1.5)*$sigma_s)};
+
+dimensions      [1 2 -3 0 0 -1 0];
+internalField   uniform 0.0;
+
+boundaryField
+{
+
+    negInlet
+    {
+        type            zeroGradient;
+    }
+
+    posInlet
+    {
+        type            zeroGradient;
+    }
+
+    negOutlet
+    {
+        type            zeroGradient;
+    }
+
+    posOutlet
+    {
+        type            zeroGradient;
+    }
+
+    walls
+    {
+        type            zeroGradient;
+    }
+
+    negRib
+    {
+        type            fixedValue;
+        value           uniform 0;
+    }
+
+    posRib
+    {
+
+#ifeq $mode galvanostatic
+        type            fixedGradient;
+        gradient        uniform $gradRib;
+        value           uniform $OCV;
+#else
+        type            fixedValue;
+        value           uniform $Vcell;
+#endif
+    }
+
+    sides
+    {
+        type            symmetry;
+    }
+}
+
+// ************************************************************************* //

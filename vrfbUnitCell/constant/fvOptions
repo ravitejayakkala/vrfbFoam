@@ -1,0 +1,106 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvOptions;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "electrodeParameters"
+
+// Darcy coefficient d = 1/kappa = 16 kCK (1-eps)^2/(eps^3 df^2), Eq. 4
+dNeg    #eval{ 16*$kCK*pow(1 - $epsNeg, 2)/(pow($epsNeg, 3)*pow($df, 2)) };
+dPos    #eval{ 16*$kCK*pow(1 - $epsPos, 2)/(pow($epsPos, 3)*pow($df, 2)) };
+
+negElectrodePorosity
+{
+    type            explicitPorositySource;
+
+    explicitPorositySourceCoeffs
+    {
+        selectionMode   cellZone;
+        cellZone        negElectrode;
+
+        type            DarcyForchheimer;
+        d               ($dNeg $dNeg $dNeg);
+        f               (0 0 0);
+
+        coordinateSystem
+        {
+            origin      (0 0 0);
+            e1          (1 0 0);
+            e2          (0 1 0);
+        }
+    }
+}
+
+posElectrodePorosity
+{
+    type            explicitPorositySource;
+
+    explicitPorositySourceCoeffs
+    {
+        selectionMode   cellZone;
+        cellZone        posElectrode;
+
+        type            DarcyForchheimer;
+        d               ($dPos $dPos $dPos);
+        f               (0 0 0);
+
+        coordinateSystem
+        {
+            origin      (0 0 0);
+            e1          (1 0 0);
+            e2          (0 1 0);
+        }
+    }
+}
+
+membraneFlowBlock
+{
+    type            explicitPorositySource;
+
+    explicitPorositySourceCoeffs
+    {
+        selectionMode   cellZone;
+        cellZone        membrane;
+
+        type            DarcyForchheimer;
+        d               (1e15 1e15 1e15);   // nu*d ~ 7e9 1/s vs ~6e4 1/s in electrodes
+        f               (0 0 0);
+
+        coordinateSystem
+        {
+            origin      (0 0 0);
+            e1          (1 0 0);
+            e2          (0 1 0);
+        }
+    }
+}
+
+membraneSpecies
+{
+    type            scalarFixedValueConstraint;
+    selectionMode   cellZone;
+    cellZone        membrane;
+
+    fieldValues
+    {
+        c_V2        0;
+        c_V3        0;
+        c_V4        0;
+        c_V5        0;
+        c_H         0;
+        c_SO4       0;
+    }
+}
+
+// ************************************************************************* //
