@@ -1,0 +1,12 @@
+# build products
+Make/linux*/
+lnInclude/
+
+# case output
+vrfbUnitCell/0/
+vrfbUnitCell/[1-9]*/
+vrfbUnitCell/processor*/
+vrfbUnitCell/postProcessing/
+vrfbUnitCell/constant/polyMesh/
+vrfbUnitCell/log.*
+vrfbUnitCell/polarization.dat

@@ -1,0 +1,156 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+scale   0.001; // in mm
+
+// ---- geometry, (x: along channels, y: across, z: through the cell)
+L       16;             // channel length
+W       2;              // unit width = half channel + rib + half channel
+wc      0.5;            // half channel width
+hc      1;              // channel depth
+te      1;              // electrode thickness
+tm      0.05;           // membrane thickness
+
+y1      $wc;
+y2      #eval{ $W - $wc };
+z1      $hc;                                // negative channel | negative electrode
+z2      #eval{ $hc + $te };                 // negative electrode | membrane
+z3      #eval{ $hc + $te + $tm };           // membrane | positive electrode
+z4      #eval{ $hc + 2*$te + $tm };         // positive electrode | positive channel
+z5      #eval{ 2*$hc + 2*$te + $tm };
+
+// ---- resolution
+nx      80;             // along x       (0.2 mm)
+nyc     10;             // half channel  (0.05 mm)
+nyr     20;             // rib           (0.05 mm)
+nzc     20;             // channel depth (0.05 mm)
+nze     25;             // electrode     (0.04 mm)
+nzm     4;              // membrane      (0.0125 mm)
+
+vertices
+(
+    (  0   0   0)   (  0 $y1   0)   (  0 $y2   0)   (  0  $W   0)   // 0-3:   x = 0,  z = 0
+    (  0   0 $z1)   (  0 $y1 $z1)   (  0 $y2 $z1)   (  0  $W $z1)   // 4-7:   x = 0,  z = z1
+    (  0   0 $z2)   (  0 $y1 $z2)   (  0 $y2 $z2)   (  0  $W $z2)   // 8-11:  x = 0,  z = z2
+    (  0   0 $z3)   (  0 $y1 $z3)   (  0 $y2 $z3)   (  0  $W $z3)   // 12-15: x = 0,  z = z3
+    (  0   0 $z4)   (  0 $y1 $z4)   (  0 $y2 $z4)   (  0  $W $z4)   // 16-19: x = 0,  z = z4
+    (  0   0 $z5)   (  0 $y1 $z5)   (  0 $y2 $z5)   (  0  $W $z5)   // 20-23: x = 0,  z = z5
+    ( $L   0   0)   ( $L $y1   0)   ( $L $y2   0)   ( $L  $W   0)   // 24-27: x = L,  z = 0
+    ( $L   0 $z1)   ( $L $y1 $z1)   ( $L $y2 $z1)   ( $L  $W $z1)   // 28-31: x = L,  z = z1
+    ( $L   0 $z2)   ( $L $y1 $z2)   ( $L $y2 $z2)   ( $L  $W $z2)   // 32-35: x = L,  z = z2
+    ( $L   0 $z3)   ( $L $y1 $z3)   ( $L $y2 $z3)   ( $L  $W $z3)   // 36-39: x = L,  z = z3
+    ( $L   0 $z4)   ( $L $y1 $z4)   ( $L $y2 $z4)   ( $L  $W $z4)   // 40-43: x = L,  z = z4
+    ( $L   0 $z5)   ( $L $y1 $z5)   ( $L $y2 $z5)   ( $L  $W $z5)   // 44-47: x = L,  z = z5
+);
+
+blocks
+(
+    hex ( 0 24 25  1  4 28 29  5)  negChannel    ($nx $nyc $nzc)  simpleGrading (1 1 1)
+    hex ( 2 26 27  3  6 30 31  7)  negChannel    ($nx $nyc $nzc)  simpleGrading (1 1 1)
+    hex ( 4 28 29  5  8 32 33  9)  negElectrode  ($nx $nyc $nze)  simpleGrading (1 1 1)
+    hex ( 5 29 30  6  9 33 34 10)  negElectrode  ($nx $nyr $nze)  simpleGrading (1 1 1)
+    hex ( 6 30 31  7 10 34 35 11)  negElectrode  ($nx $nyc $nze)  simpleGrading (1 1 1)
+    hex ( 8 32 33  9 12 36 37 13)  membrane      ($nx $nyc $nzm)  simpleGrading (1 1 1)
+    hex ( 9 33 34 10 13 37 38 14)  membrane      ($nx $nyr $nzm)  simpleGrading (1 1 1)
+    hex (10 34 35 11 14 38 39 15)  membrane      ($nx $nyc $nzm)  simpleGrading (1 1 1)
+    hex (12 36 37 13 16 40 41 17)  posElectrode  ($nx $nyc $nze)  simpleGrading (1 1 1)
+    hex (13 37 38 14 17 41 42 18)  posElectrode  ($nx $nyr $nze)  simpleGrading (1 1 1)
+    hex (14 38 39 15 18 42 43 19)  posElectrode  ($nx $nyc $nze)  simpleGrading (1 1 1)
+    hex (16 40 41 17 20 44 45 21)  posChannel    ($nx $nyc $nzc)  simpleGrading (1 1 1)
+    hex (18 42 43 19 22 46 47 23)  posChannel    ($nx $nyc $nzc)  simpleGrading (1 1 1)
+);
+
+boundary
+(
+    negInlet
+    {
+        type    patch;
+        faces
+        (
+            (0 4 5 1)
+        );
+    }
+
+    posInlet
+    {
+        type    patch;
+        faces
+        (
+            (16 20 21 17)
+        );
+    }
+
+    negOutlet
+    {
+        type    patch;
+        faces
+        (
+            (26 27 31 30)
+        );
+    }
+
+    posOutlet
+    {
+        type    patch;
+        faces
+        (
+            (42 43 47 46)
+        );
+    }
+
+    negRib
+    {
+        type    wall;
+        faces
+        (
+            (5 6 30 29)
+        );
+    }
+
+    posRib
+    {
+        type    wall;
+        faces
+        (
+            (17 41 42 18)
+        );
+    }
+
+    sides
+    {
+        type    symmetry;
+        faces
+        (
+            (0 24 28 4)
+            (3 7 31 27)
+            (4 28 32 8)
+            (7 11 35 31)
+            (8 32 36 12)
+            (11 15 39 35)
+            (12 36 40 16)
+            (15 19 43 39)
+            (16 40 44 20)
+            (19 23 47 43)
+        );
+    }
+);
+
+defaultPatch
+{
+    name    walls;
+    type    wall;
+}
+
+// ************************************************************************* //

@@ -1,0 +1,14 @@
+// electrodeParameters
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Porosity and fibre data
+
+sigma_s         5000;           // electrode solid conductivity [S/m]
+
+epsNeg          0.9;            // negative electrode porosity [-]
+epsPos          0.9;            // positive electrode porosity [-]
+df              10e-06;         // fibre diameter [m]
+kCK             4.28;           // Carman-Kozeny constant [-]
+
+// ************************************************************************* //

@@ -1,0 +1,69 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \    /   O peration     | Version:  v2412                                 |
+|   \  /    A nd           | Website:  www.openfoam.com                      |
+|    \/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "$FOAM_CASE/constant/operatingConditions"
+
+dimensions      [0 1 -1 0 0 0 0];
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+
+    neginlet
+    {
+        type                flowRateInletVelocity;
+        volumetricFlowRate  $QinHalf;
+        value               uniform (0.0 0 0);
+    }
+
+    posinlet
+    {
+        type                flowRateInletVelocity;
+        volumetricFlowRate  $QinHalf;
+        value               uniform (0.0 0 0);
+    }
+
+    negoutlet
+    {
+        type            inletOutlet;
+        inletValue      uniform (0 0 0);
+        value           uniform (0 0 0);
+    }
+
+    posoutlet
+    {
+        type            inletOutlet;
+        inletValue      uniform (0 0 0);
+        value           uniform (0 0 0);
+    }
+
+    "wall-.*"
+    {
+        type            noSlip;
+    }
+
+    negrib
+    {
+        type            noSlip;
+    }
+
+    posrib
+    {
+        type            noSlip;
+    }
+}
+
+// ************************************************************************* //

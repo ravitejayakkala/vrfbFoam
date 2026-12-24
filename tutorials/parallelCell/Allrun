@@ -1,0 +1,45 @@
+#!/bin/sh
+cd "${0%/*}" || exit                                # Run from this directory
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions        # Tutorial run functions
+#------------------------------------------------------------------------------
+
+# settings
+
+    # flag to enable computations in parallel mode
+    parallel=true
+
+
+#------------------------------------------------------------------------------
+
+restore0Dir
+
+fluent3DMeshToFoam vrfb_parallel_6chan.msh > log.meshGenearation
+
+sed -i.bak \
+    -e 's/\bnegchannel\b/negChannel/g' \
+    -e 's/\bnegelectrode\b/negElectrode/g' \
+    -e 's/\bposchannel\b/posChannel/g' \
+    -e 's/\bposelectrode\b/posElectrode/g' \
+    constant/polyMesh/cellZones
+
+runApplication setFields
+
+runApplication checkMesh
+
+if [ "$parallel" = true ]
+then
+
+    runApplication decomposePar
+
+    runParallel $(getApplication)
+
+    runApplication reconstructPar
+    rm -r processor*
+
+else
+
+    runApplication $(getApplication)
+
+fi
+
+#------------------------------------------------------------------------------
